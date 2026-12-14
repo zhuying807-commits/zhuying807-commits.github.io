@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>银幕效果图</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Inter:wght@400;500&display=block" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1600px; height: 900px; overflow: hidden; background: #040306; }
+body {
+  --glow: #ffb26a;
+  position: relative; color: #f3ede2;
+  font-family: Inter, "Microsoft YaHei", system-ui, sans-serif;
+}
+body.web { --glow: #7fb0ff; }
+body.cut { --glow: #fff4e2; }
+
+.layer { position: absolute; inset: 0; }
+
+/* ---------- 房间：后墙 + 银幕光洒满空间 ---------- */
+.wall {
+  background:
+    radial-gradient(ellipse 820px 430px at 50% 36%, color-mix(in srgb, var(--glow) 26%, transparent), transparent 72%),
+    radial-gradient(ellipse 1400px 700px at 50% 40%, color-mix(in srgb, var(--glow) 8%, transparent), transparent 75%),
+    linear-gradient(#0a080d, #050407 70%);
+}
+body.cut .wall {
+  background:
+    radial-gradient(ellipse 900px 160px at 50% 35%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 75%),
+    linear-gradient(#08070a, #040306 70%);
+}
+
+/* 侧墙（透视） */
+.sidewall {
+  position: absolute; top: 0; bottom: 0; width: 150px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 1px, transparent 1px 30px),
+    linear-gradient(90deg, #030205, #0c0a10);
+}
+.sidewall.l { left: 0;  clip-path: polygon(0 0, 100% 4%, 100% 72%, 0 88%); }
+.sidewall.r { right: 0; clip-path: polygon(0 4%, 100% 0, 100% 88%, 0 72%); transform: scaleX(-1); }
+.sidewall::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--glow) 16%, transparent));
+}
+/* 墙上的小壁灯 */
+.sconce { position: absolute; width: 6px; height: 14px; border-radius: 3px; background: #ffcf8a;
+  box-shadow: 0 0 14px 4px rgba(255,190,110,.35), 0 0 40px 12px rgba(255,170,90,.12); }
+
+/* ---------- 幕布 ---------- */
+.curtain {
+  position: absolute; top: 34px; height: 600px; width: 150px;
+  background:
+    repeating-linear-gradient(90deg, #22040a 0, #4c0d16 9px, #6a1520 13px, #3a0910 20px, #22040a 27px);
+}
+.curtain.l { left: 112px; border-radius: 0 0 30px 0; }
+.curtain.r { right: 112px; border-radius: 0 0 0 30px; }
+.curtain::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.curtain.l::after { background: linear-gradient(90deg, rgba(0,0,0,.88), rgba(0,0,0,.35) 60%, color-mix(in srgb, var(--glow) 38%, transparent)); }
+.curtain.r::after { background: linear-gradient(270deg, rgba(0,0,0,.88), rgba(0,0,0,.35) 60%, color-mix(in srgb, var(--glow) 38%, transparent)); }
+.valance {
+  position: absolute; left: 112px; right: 112px; top: 20px; height: 60px;
+  border-radius: 0 0 50% 50% / 0 0 40% 40%;
+  background:
+    linear-gradient(rgba(0,0,0,.65), color-mix(in srgb, var(--glow) 18%, rgba(0,0,0,.2))),
+    repeating-linear-gradient(90deg, #22040a 0, #4c0d16 14px, #651420 20px, #22040a 34px);
+}
+
+/* ---------- 银幕 ---------- */
+.mask {   /* 黑色绒布遮幅 */
+  position: absolute; left: 254px; top: 82px; width: 1092px; height: 472px;
+  background: #020102; border-radius: 50% / 3.2%;
+  box-shadow: 0 0 120px 10px color-mix(in srgb, var(--glow) 32%, transparent);
+}
+.screen {
+  position: absolute; left: 270px; top: 96px; width: 1060px; height: 444px;
+  border-radius: 50% / 2.6%; overflow: hidden; background: #000;
+}
+.screen::after {   /* 银幕表面：微孔 + 边缘衰减 */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.07) 0 .6px, transparent 1px) 0 0 / 4px 4px,
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.45));
+  mix-blend-mode: overlay;
+}
+
+/* 影片画面 */
+.shot { position: absolute; inset: 0; display: none; }
+body.film .shot.film, body.web .shot.web { display: block; }
+.film .sky { position: absolute; inset: 0;
+  background: linear-gradient(#0d1130 0%, #33264f 34%, #a45a5c 60%, #eea164 77%, #ffd99c 90%); }
+.film .sun { position: absolute; left: 640px; top: 238px; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0 35%, #ffc77e 55%, rgba(255,160,90,0) 72%); }
+.film .flare { position: absolute; left: 140px; right: 60px; top: 297px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,214,160,.0) 10%, rgba(255,225,180,.85) 52%, rgba(255,214,160,0) 92%, transparent);
+  box-shadow: 0 0 10px 1px rgba(255,200,140,.5); }
+.film .m { position: absolute; left: -20px; right: -20px; bottom: 0; }
+.film .m1 { height: 200px; background: #5a3654; clip-path: polygon(0 60%, 8% 42%, 17% 55%, 27% 30%, 38% 50%, 47% 38%, 58% 56%, 70% 34%, 81% 52%, 91% 40%, 100% 55%, 100% 100%, 0 100%); }
+.film .m2 { height: 150px; background: #34203d; clip-path: polygon(0 45%, 12% 60%, 24% 40%, 36% 58%, 50% 46%, 63% 64%, 76% 44%, 88% 60%, 100% 48%, 100% 100%, 0 100%); }
+.film .m3 { height: 92px; background: #140c1b; clip-path: polygon(0 40%, 30% 30%, 52% 36%, 75% 22%, 100% 34%, 100% 100%, 0 100%); }
+.film .who { position: absolute; left: 418px; bottom: 74px; width: 9px; height: 30px; background: #0b0710; border-radius: 45% 45% 20% 20%; }
+.film .who::before { content: ""; position: absolute; left: 1px; top: -8px; width: 7px; height: 7px; border-radius: 50%; background: #0b0710; }
+.film .shadow { position: absolute; left: 300px; bottom: 70px; width: 122px; height: 4px; background: linear-gradient(90deg, transparent, rgba(8,5,12,.7)); border-radius: 50%; }
+.grain { position: absolute; inset: 0; opacity: .14; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* 银幕上的片名（像电影片头字幕） */
+.card { position: absolute; left: 64px; bottom: 50px; }
+.card h2 { font-family: "Noto Serif SC", "SimSun", serif; font-weight: 700; font-size: 58px; letter-spacing: .18em; line-height: 1; text-shadow: 0 2px 20px rgba(0,0,0,.5); }
+.card p { margin-top: 14px; font-size: 13px; letter-spacing: .34em; text-transform: uppercase; opacity: .82; }
+
+/* 网站画面 */
+.web .bg { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 700px 420px at 66% 46%, #22406f, #0b1426 60%, #05080f); }
+.web .stage3d { position: absolute; left: 470px; top: 48px; width: 560px; height: 350px; perspective: 1400px; }
+.web .browser {
+  position: absolute; inset: 0; border-radius: 10px; overflow: hidden; background: #f3f0e9;
+  transform: rotateY(-22deg) rotateX(6deg) rotateZ(-1deg);
+  box-shadow: -40px 50px 90px rgba(0,0,0,.6), 0 0 80px rgba(127,176,255,.25);
+}
+.web .bar { height: 22px; background: #e1dcd1; display: flex; align-items: center; gap: 5px; padding: 0 10px; }
+.web .bar i { width: 7px; height: 7px; border-radius: 50%; background: #c2b9a9; }
+.web .bar span { margin-left: 10px; width: 160px; height: 11px; border-radius: 6px; background: #f3f0e9; }
+.web .hero { margin: 16px; height: 170px; border-radius: 8px; padding: 22px;
+  background: linear-gradient(120deg, #13294b, #2b5591); color: #f3f0e9; }
+.web .hero b { display: block; font-family: "Noto Serif SC", serif; font-size: 40px; letter-spacing: .08em; }
+.web .hero s { display: block; margin-top: 10px; width: 55%; height: 8px; border-radius: 4px; background: rgba(243,240,233,.5); text-decoration: none; }
+.web .hero u { display: block; margin-top: 26px; width: 90px; height: 22px; border-radius: 11px; background: #ffb26a; }
+.web .cards { margin: 0 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.web .cards div { height: 110px; border-radius: 8px; background: #ddd5c6; }
+.web .glare { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.18), transparent 40%); transform: rotateY(-22deg) rotateX(6deg) rotateZ(-1deg); border-radius: 10px; pointer-events: none; }
+
+/* ---------- 换片瞬间 ---------- */
+.cutline { display: none; position: absolute; left: 230px; right: 230px; top: 317px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff 12%, #fff 88%, transparent);
+  box-shadow: 0 0 12px 3px #fff, 0 0 60px 18px rgba(255,236,200,.55), 0 0 160px 40px rgba(255,220,170,.25); }
+.cutflare { display: none; position: absolute; left: 0; right: 0; top: 318px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,240,210,.5) 30%, rgba(255,240,210,.5) 70%, transparent); }
+.scramble { display: none; position: absolute; left: 0; right: 0; top: 352px; text-align: center;
+  font-family: "Noto Serif SC", serif; font-size: 34px; letter-spacing: .4em; color: rgba(255,244,226,.85); }
+body.cut .cutline, body.cut .cutflare, body.cut .scramble { display: block; }
+body.cut .mask { box-shadow: 0 0 60px 4px rgba(255,240,220,.12); }
+
+/* ---------- 放映光束 ---------- */
+.beam {
+  clip-path: polygon(47% 0, 53% 0, 79% 52%, 21% 52%);
+  background:
+    repeating-linear-gradient(98deg, rgba(255,255,255,.0) 0 22px, rgba(255,255,255,.018) 22px 26px),
+    linear-gradient(rgba(255,245,230,.10), rgba(255,240,220,.025) 55%, transparent 75%);
+  mix-blend-mode: screen; filter: blur(2px);
+}
+body.cut .beam { background: linear-gradient(rgba(255,250,240,.16), rgba(255,245,230,.04) 60%, transparent 80%); }
+.dust i { position: absolute; border-radius: 50%; background: #fff; }
+
+/* ---------- 观众席 ---------- */
+svg.seats { position: absolute; left: 0; top: 0; }
+
+/* ---------- 界面文字（尽量退到暗处） ---------- */
+.ui { font-size: 13px; letter-spacing: .16em; }
+.brand { position: absolute; left: 36px; top: 30px; }
+.brand b { font-weight: 500; letter-spacing: .3em; }
+.brand span { display: block; margin-top: 6px; font-size: 11px; opacity: .5; letter-spacing: .3em; }
+.tools { position: absolute; right: 36px; top: 30px; display: flex; gap: 22px; opacity: .65; }
+.tools .on { opacity: 1; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.arrow { position: absolute; top: 296px; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.22); display: grid; place-items: center; font-size: 18px; opacity: .8; }
+.arrow.l { left: 36px; } .arrow.r { right: 36px; }
+.reel { position: absolute; left: 0; right: 0; top: 568px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+.reel i { width: 26px; height: 2px; background: rgba(255,255,255,.22); }
+.reel i.on { width: 44px; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
+.reel span { margin: 0 14px; font-size: 12px; letter-spacing: .3em; opacity: .85; font-variant-numeric: tabular-nums; }
+.cta { position: absolute; left: 0; right: 0; top: 592px; text-align: center; font-size: 13px; letter-spacing: .3em; }
+.cta a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--glow); padding-bottom: 4px; }
+.cta em { font-style: normal; opacity: .55; margin-right: 26px; }
+.hint { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 11px; letter-spacing: .35em; opacity: .35; }
+</style>
+</head>
+<body>
+<div class="layer wall"></div>
+<div class="sidewall l"></div><div class="sidewall r"></div>
+<div class="sconce" style="left:48px;top:250px"></div><div class="sconce" style="left:92px;top:200px"></div>
+<div class="sconce" style="right:48px;top:250px"></div><div class="sconce" style="right:92px;top:200px"></div>
+
+<div class="mask"></div>
+<div class="screen">
+  <div class="shot film">
+    <div class="sky"></div><div class="sun"></div><div class="flare"></div>
+    <div class="m m1"></div><div class="m m2"></div><div class="shadow"></div><div class="who"></div><div class="m m3"></div>
+    <div class="grain"></div>
+    <div class="card"><h2>夜 行</h2><p>Night Walk · 短片 · 2026</p></div>
+  </div>
+  <div class="shot web">
+    <div class="bg"></div>
+    <div class="stage3d">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span></span></div>
+        <div class="hero"><b>ATLAS</b><s></s><u></u></div>
+        <div class="cards"><div></div><div></div><div></div></div>
+      </div>
+      <div class="glare"></div>
+    </div>
+    <div class="grain"></div>
+    <div class="card"><h2 style="letter-spacing:.12em">ATLAS</h2><p>品牌网站 · 设计与开发 · 2026</p></div>
+  </div>
+</div>
+<div class="cutflare"></div>
+<div class="cutline"></div>
+<div class="scramble">▓ A ▒ L ░ S ▓</div>
+
+<div class="valance"></div>
+<div class="curtain l"></div><div class="curtain r"></div>
+
+<div class="layer beam"></div>
+<div class="layer dust" id="dust"></div>
+
+<svg class="seats" id="seats" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--glow)" stop-opacity=".7"/>
+      <stop offset=".22" style="stop-color:var(--glow)" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="ui">
+  <div class="brand"><b>你的名字</b><span>影像 · 设计 · 工程</span></div>
+  <div class="tools"><span class="on">中</span><span>EN</span><span>♪ 关</span></div>
+  <div class="arrow l">‹</div><div class="arrow r">›</div>
+  <div class="reel" id="reel"></div>
+  <div class="cta" id="cta"></div>
+  <div class="hint">← → 换片　·　点击银幕观看正片</div>
+</div>
+
+<script>
+const v = new URLSearchParams(location.search).get('v') || 'film';
+document.body.classList.add(v);
+
+/* 观众席：四排座椅，越近越大，部分座位有观众 */
+const svg = document.getElementById('seats'), NS = 'http://www.w3.org/2000/svg';
+const rows = [
+  { y: 636, h: 32,  w: 50,  gap: 8,  x0: 236, x1: 1364, heads: [3, 7, 12, 15, 19] },
+  { y: 680, h: 48,  w: 72,  gap: 11, x0: 150, x1: 1450, heads: [2, 5, 9, 10, 13] },
+  { y: 742, h: 72,  w: 106, gap: 15, x0: 40,  x1: 1560, heads: [1, 4, 6, 10] },
+  { y: 826, h: 124, w: 170, gap: 22, x0: -70, x1: 1670, heads: [2, 6] },
+];
+const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+rows.forEach(r => {
+  const n = Math.floor((r.x1 - r.x0 + r.gap) / (r.w + r.gap));
+  const start = (1600 - (n * r.w + (n - 1) * r.gap)) / 2;
+  for (let i = 0; i < n; i++) {
+    const x = start + i * (r.w + r.gap);
+    if (r.heads.includes(i)) {   // 观众剪影
+      const hr = r.w * .2, cx = x + r.w / 2, cy = r.y - hr * .9;
+      svg.append(el('ellipse', { cx, cy: r.y + r.h * .05, rx: r.w * .42, ry: r.h * .28, fill: '#050306' }));
+      svg.append(el('circle', { cx, cy, r: hr, fill: '#050306' }));
+      svg.append(el('circle', { cx, cy, r: hr, fill: 'none', stroke: 'url(#rim)', 'stroke-width': 1.6 }));
+    }
+    const rx = r.w * .22;
+    svg.append(el('rect', { x, y: r.y, width: r.w, height: r.h + 40, rx, fill: '#0a070c' }));
+    svg.append(el('rect', { x, y: r.y, width: r.w, height: r.h + 40, rx, fill: 'none', stroke: 'url(#rim)', 'stroke-width': 1.8 }));
+  }
+});
+svg.append(el('rect', { x: 0, y: 640, width: 1600, height: 260, fill: 'url(#fade)' }));
+
+/* 光束里的灰尘 */
+const dust = document.getElementById('dust');
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let k = 0; k < 140; k++) {
+  const t = rnd(), y = t * 460, half = 50 + t * 360, x = 800 + (rnd() * 2 - 1) * half;
+  const d = document.createElement('i'), s = 1 + rnd() * 2.2;
+  Object.assign(d.style, { left: x + 'px', top: y + 'px', width: s + 'px', height: s + 'px', opacity: (.08 + rnd() * .3).toFixed(2), filter: s > 2.4 ? 'blur(1px)' : 'none' });
+  dust.append(d);
+}
+
+/* 进度和按钮文字 */
+const cur = { film: 0, web: 1, cut: 1 }[v];
+document.getElementById('reel').innerHTML =
+  `<span>0${cur + 1}</span>` + Array.from({ length: 8 }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('') + '<span>08</span>';
+document.getElementById('cta').innerHTML = v === 'cut'
+  ? '<em>换片中</em>'
+  : `<em>${v === 'film' ? '影片 · 编剧 / 导演' : '网站 · 设计 / 开发'}</em><a>观看正片 →</a>`;
+</script>
+</body>
+</html>
