@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>银幕效果图 B · 现代放映厅</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Inter:wght@300;400;500&display=block" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1600px; height: 900px; overflow: hidden; background: #020203; }
+body {
+  --glow: #ffae66;
+  --cx: 840px;              /* 观众坐在稍微偏左的位置，银幕中心偏右 */
+  position: relative; color: #efeae2;
+  font-family: Inter, "Microsoft YaHei", system-ui, sans-serif;
+}
+body.web { --glow: #78aaff; }
+body.cut { --glow: #fff3e0; }
+.layer { position: absolute; inset: 0; }
+
+/* ---------- 空间：几乎全黑，只被银幕照亮 ---------- */
+.room {
+  background:
+    radial-gradient(ellipse 900px 520px at var(--cx) 330px, color-mix(in srgb, var(--glow) 13%, transparent), transparent 70%),
+    #020203;
+}
+/* 吸音墙板：只有被银幕光照到的地方才看得见 */
+.panels {
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, transparent 1px 22px);
+  -webkit-mask-image: radial-gradient(ellipse 980px 460px at var(--cx) 330px, #000 30%, transparent 75%);
+          mask-image: radial-gradient(ellipse 980px 460px at var(--cx) 330px, #000 30%, transparent 75%);
+}
+/* 侧墙透视（左墙更近，所以更宽） */
+.wall { position: absolute; top: 0; bottom: 0; }
+.wall.l { left: 0; width: 210px; clip-path: polygon(0 0, 100% 5%, 100% 66%, 0 92%);
+  background: linear-gradient(90deg, #010101, color-mix(in srgb, var(--glow) 7%, #050506)); }
+.wall.r { right: 0; width: 130px; clip-path: polygon(0 5%, 100% 0, 100% 92%, 0 66%);
+  background: linear-gradient(270deg, #010101, color-mix(in srgb, var(--glow) 6%, #050506)); }
+.wall::after { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 26px); }
+
+/* 天花：一条暗色的吊顶，银幕上方一道很淡的暖色灯带 */
+.ceiling { position: absolute; left: 0; right: 0; top: 0; height: 44px;
+  background: linear-gradient(#000, color-mix(in srgb, var(--glow) 5%, #040405));
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 13% 100%); }
+.cove { position: absolute; left: calc(var(--cx) - 600px); width: 1200px; top: 40px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,196,130,.35) 15%, rgba(255,196,130,.35) 85%, transparent);
+  box-shadow: 0 0 18px 3px rgba(255,180,110,.12); }
+/* 侧墙上的音箱格栅：只在银幕光里隐约可见 */
+.speaker { position: absolute;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.05) 0 1px, transparent 1.4px) 0 0 / 5px 5px,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 10%, transparent));
+  border: 1px solid rgba(255,255,255,.025); opacity: .75; }
+.speaker.l { left: 84px; top: 150px; width: 76px; height: 290px; clip-path: polygon(0 0, 100% 7%, 100% 93%, 0 100%); }
+.speaker.r { right: 44px; top: 170px; width: 46px; height: 250px; clip-path: polygon(0 6%, 100% 0, 100% 100%, 0 94%);
+  background:
+    radial-gradient(circle, rgba(255,255,255,.045) 0 1px, transparent 1.4px) 0 0 / 5px 5px,
+    linear-gradient(270deg, transparent, color-mix(in srgb, var(--glow) 9%, transparent)); }
+/* 台阶边的小地灯 */
+.step { position: absolute; width: 5px; height: 3px; border-radius: 2px; background: #ffb870;
+  box-shadow: 0 0 8px 2px rgba(255,170,90,.45); }
+
+/* ---------- 银幕 ---------- */
+.mask {
+  position: absolute; left: calc(var(--cx) - 630px); top: 56px; width: 1260px; height: 535px;
+  background: #000; border-radius: 50% / 1.6%;
+  box-shadow: 0 0 160px 20px color-mix(in srgb, var(--glow) 22%, transparent);
+}
+.screen {
+  position: absolute; left: calc(var(--cx) - 620px); top: 64px; width: 1240px; height: 519px;
+  border-radius: 50% / 1.2%; overflow: hidden; background: #000;
+}
+.screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.06) 0 .6px, transparent 1px) 0 0 / 4px 4px,
+    radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.35));
+  mix-blend-mode: overlay; }
+
+.shot { position: absolute; inset: 0; display: none; }
+body.film .shot.film, body.web .shot.web { display: block; }
+
+/* 影片画面 */
+.film .sky { position: absolute; inset: 0;
+  background: linear-gradient(#0c1030 0%, #30244c 34%, #a2585a 60%, #eea063 77%, #ffd89a 90%); }
+.film .sun { position: absolute; left: 760px; top: 262px; width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0 35%, #ffc77e 55%, rgba(255,160,90,0) 72%); }
+.film .flare { position: absolute; left: 160px; right: 40px; top: 331px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,225,180,.85) 58%, transparent);
+  box-shadow: 0 0 10px 1px rgba(255,200,140,.5); }
+.film .m { position: absolute; left: -20px; right: -20px; bottom: 0; }
+.film .m1 { height: 235px; background: #5a3654; clip-path: polygon(0 60%, 8% 42%, 17% 55%, 27% 30%, 38% 50%, 47% 38%, 58% 56%, 70% 34%, 81% 52%, 91% 40%, 100% 55%, 100% 100%, 0 100%); }
+.film .m2 { height: 175px; background: #34203d; clip-path: polygon(0 45%, 12% 60%, 24% 40%, 36% 58%, 50% 46%, 63% 64%, 76% 44%, 88% 60%, 100% 48%, 100% 100%, 0 100%); }
+.film .m3 { height: 108px; background: #140c1b; clip-path: polygon(0 40%, 30% 30%, 52% 36%, 75% 22%, 100% 34%, 100% 100%, 0 100%); }
+.film .who { position: absolute; left: 490px; bottom: 86px; width: 10px; height: 34px; background: #0b0710; border-radius: 45% 45% 20% 20%; }
+.film .who::before { content: ""; position: absolute; left: 1px; top: -9px; width: 8px; height: 8px; border-radius: 50%; background: #0b0710; }
+.grain { position: absolute; inset: 0; opacity: .14; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* 银幕里的片名 */
+.card { position: absolute; left: 76px; bottom: 58px; }
+.card h2 { font-family: "Noto Serif SC", "SimSun", serif; font-weight: 700; font-size: 64px; letter-spacing: .2em; line-height: 1; text-shadow: 0 2px 24px rgba(0,0,0,.45); }
+.card p { margin-top: 16px; font-size: 13px; letter-spacing: .36em; text-transform: uppercase; opacity: .82; }
+
+/* 网站画面 */
+.web .bg { position: absolute; inset: 0;
+  background: radial-gradient(ellipse 760px 460px at 68% 46%, #22406f, #0b1426 60%, #05080f); }
+.web .stage3d { position: absolute; left: 600px; top: 70px; width: 560px; height: 350px; perspective: 1400px; }
+.web .browser { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; background: #f3f0e9;
+  transform: rotateY(-24deg) rotateX(6deg) rotateZ(-1deg);
+  box-shadow: -40px 50px 90px rgba(0,0,0,.6), 0 0 90px rgba(120,170,255,.25); }
+.web .bar { height: 22px; background: #e1dcd1; display: flex; align-items: center; gap: 5px; padding: 0 10px; }
+.web .bar i { width: 7px; height: 7px; border-radius: 50%; background: #c2b9a9; }
+.web .bar span { margin-left: 10px; width: 160px; height: 11px; border-radius: 6px; background: #f3f0e9; }
+.web .hero { margin: 16px; height: 170px; border-radius: 8px; padding: 22px; background: linear-gradient(120deg, #13294b, #2b5591); color: #f3f0e9; }
+.web .hero b { display: block; font-family: "Noto Serif SC", serif; font-size: 40px; letter-spacing: .08em; }
+.web .hero s { display: block; margin-top: 10px; width: 55%; height: 8px; border-radius: 4px; background: rgba(243,240,233,.5); }
+.web .hero u { display: block; margin-top: 26px; width: 90px; height: 22px; border-radius: 11px; background: #ffb26a; }
+.web .cards { margin: 0 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.web .cards div { height: 110px; border-radius: 8px; background: #ddd5c6; }
+
+/* 换片瞬间 */
+.cutline, .cutflare, .scramble { display: none; }
+body.cut .cutline, body.cut .cutflare, body.cut .scramble { display: block; }
+.cutline { position: absolute; left: calc(var(--cx) - 620px); width: 1240px; top: 322px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,.0), #fff 3%, #fff 97%, rgba(255,255,255,0));
+  box-shadow: 0 0 12px 3px #fff, 0 0 60px 18px rgba(255,236,200,.5), 0 0 200px 50px rgba(255,220,170,.22); }
+.cutflare { position: absolute; left: 0; right: 0; top: 323px; height: 1px;
+  background: linear-gradient(90deg, transparent 4%, rgba(255,240,210,.28) 22%, rgba(255,240,210,.28) 82%, transparent 97%); }
+.scramble { position: absolute; left: calc(var(--cx) - 544px); top: 470px;
+  font-family: "Noto Serif SC", serif; font-size: 52px; letter-spacing: .25em; color: rgba(255,244,226,.9); }
+.scramble i { font-style: normal; opacity: .35; }
+
+/* ---------- 放映光：从身后、头顶上方穿过 ---------- */
+.ray { position: absolute; top: -60px; height: 260px; transform-origin: top center;
+  background: linear-gradient(rgba(255,245,230,0), rgba(255,245,230,.055) 45%, rgba(255,245,230,0));
+  filter: blur(12px); }
+body.cut .ray { background: linear-gradient(rgba(255,250,240,0), rgba(255,250,240,.2) 40%, rgba(255,250,240,0)); }
+.dust i { position: absolute; border-radius: 50%; background: #fff; }
+
+/* ---------- 观众席：只留两排，近处虚化 ---------- */
+svg.seats { position: absolute; left: 0; top: 0; }
+svg.near { filter: blur(7px); }
+svg.mid2 { filter: blur(1.6px); }
+
+/* ---------- 界面 ---------- */
+.brand { position: absolute; left: 40px; top: 30px; font-size: 13px; letter-spacing: .3em; opacity: .9; }
+.brand span { display: block; margin-top: 6px; font-size: 11px; opacity: .45; }
+.tools { position: absolute; right: 40px; top: 30px; display: flex; gap: 22px; font-size: 12px; letter-spacing: .2em; opacity: .55; }
+.tools .on { opacity: 1; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+.bottom { position: absolute; left: 40px; right: 40px; bottom: 30px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; letter-spacing: .26em; }
+.reel { display: flex; align-items: center; gap: 7px; }
+.reel b { font-weight: 500; margin-right: 10px; font-variant-numeric: tabular-nums; }
+.reel i { width: 22px; height: 2px; background: rgba(255,255,255,.2); }
+.reel i.on { width: 46px; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
+.reel span { margin-left: 10px; opacity: .45; }
+.nav { display: flex; gap: 34px; align-items: center; }
+.nav em { font-style: normal; opacity: .5; }
+.nav a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--glow); padding-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="layer room"></div>
+<div class="layer panels"></div>
+<div class="wall l"></div><div class="wall r"></div>
+<div class="ceiling"></div><div class="cove"></div>
+<div class="speaker l"></div><div class="speaker r"></div>
+
+<div class="mask"></div>
+<div class="screen">
+  <div class="shot film">
+    <div class="sky"></div><div class="sun"></div><div class="flare"></div>
+    <div class="m m1"></div><div class="m m2"></div><div class="who"></div><div class="m m3"></div>
+    <div class="grain"></div>
+    <div class="card"><h2>夜 行</h2><p>Night Walk · 短片 · 2026</p></div>
+  </div>
+  <div class="shot web">
+    <div class="bg"></div>
+    <div class="stage3d"><div class="browser">
+      <div class="bar"><i></i><i></i><i></i><span></span></div>
+      <div class="hero"><b>ATLAS</b><s></s><u></u></div>
+      <div class="cards"><div></div><div></div><div></div></div>
+    </div></div>
+    <div class="grain"></div>
+    <div class="card"><h2 style="letter-spacing:.14em">ATLAS</h2><p>品牌网站 · 设计与开发 · 2026</p></div>
+  </div>
+</div>
+<div class="cutflare"></div>
+<div class="cutline"></div>
+<div class="scramble">A<i>▒</i>L<i>░</i>S</div>
+
+<div class="layer" id="rays"></div>
+<div class="layer dust" id="dust"></div>
+
+<svg class="seats" id="mid" width="1600" height="900"><defs>
+  <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" style="stop-color:var(--glow)" stop-opacity=".65"/>
+    <stop offset=".2" style="stop-color:var(--glow)" stop-opacity="0"/>
+  </linearGradient></defs></svg>
+<svg class="seats mid2" id="mid2" width="1600" height="900"></svg>
+<svg class="seats near" id="near" width="1600" height="900"></svg>
+
+<div class="brand">你的名字<span>影像 · 设计 · 工程</span></div>
+<div class="tools"><span class="on">中</span><span>EN</span><span>♪ 关</span></div>
+<div class="bottom">
+  <div class="reel" id="reel"></div>
+  <div class="nav" id="nav"></div>
+</div>
+
+<script>
+const v = new URLSearchParams(location.search).get('v') || 'film';
+document.body.classList.add(v);
+const CX = 840, NS = 'http://www.w3.org/2000/svg';
+const el = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* 一排座椅：带弧度（两端更靠近银幕），两端微微转向中心，高度有细微差异 */
+function row(svgId, r) {
+  const svg = document.getElementById(svgId);
+  const n = r.n, total = n * r.w + (n - 1) * r.gap, start = CX - total / 2 + (r.shift || 0);
+  const half = total / 2, mid = start + half;
+  for (let i = 0; i < n; i++) {
+    const x0 = start + i * (r.w + r.gap), dx = (x0 + r.w / 2 - mid) / half;
+    const k = 1 - .07 * dx * dx, w = r.w * k, h = r.h * k + (rnd() - .5) * r.h * .06;
+    const x = x0 + (r.w - w) / 2, y = r.y - r.arc * dx * dx;
+    const g = el('g', { transform: `rotate(${(dx * (r.tilt || 0)).toFixed(2)} ${x + w / 2} ${y + h})` });
+    if (r.heads.includes(i)) {
+      const hr = w * (.18 + rnd() * .05), cx = x + w / 2 + (rnd() - .5) * w * .12, cy = y - hr * .85;
+      g.append(el('ellipse', { cx, cy: y + h * .06, rx: w * .44, ry: h * .3, fill: '#030204' }));
+      g.append(el('circle', { cx, cy, r: hr, fill: '#030204' }));
+      g.append(el('circle', { cx, cy, r: hr, fill: 'none', stroke: 'url(#rim)', 'stroke-width': 1.6 }));
+    }
+    const rx = w * .2;
+    g.append(el('rect', { x, y, width: w, height: h + 60, rx, fill: '#060408' }));
+    g.append(el('rect', { x, y, width: w, height: h + 60, rx, fill: 'none', stroke: 'url(#rim)', 'stroke-width': 1.6 }));
+    svg.append(g);
+  }
+  if (r.lamps) {   /* 过道地灯：在每排两端外侧的地面上 */
+    const ly = r.y - r.arc + r.h * .95, gapX = r.gap * 1.8 + 8;
+    [start - gapX, start + total + gapX].forEach(lx => {
+      svg.append(el('circle', { cx: lx, cy: ly, r: 10, fill: 'url(#lamp)' }));
+      svg.append(el('rect', { x: lx - 3, y: ly - 1.5, width: 6, height: 3, rx: 1.5, fill: '#ffc27e' }));
+    });
+  }
+}
+const defs = document.querySelector('#mid defs');
+defs.insertAdjacentHTML('beforeend', '<radialGradient id="lamp"><stop offset="0" stop-color="#ffb870" stop-opacity=".55"/><stop offset="1" stop-color="#ffb870" stop-opacity="0"/></radialGradient>');
+['mid2', 'near'].forEach(id => document.getElementById(id).prepend(defs.cloneNode(true)));
+// 第一排：清晰、较小；第二排：轻微虚化；最近一排：强虚化的大剪影
+row('mid',  { y: 664, h: 40,  w: 66,  gap: 10, n: 17, heads: [2, 6, 11, 14], arc: 16, tilt: 0, lamps: true });
+row('mid2', { y: 736, h: 66,  w: 112, gap: 16, n: 13, heads: [1, 4, 9], shift: -20, arc: 22, tilt: 0, lamps: true });
+row('near', { y: 838, h: 150, w: 250, gap: 30, n: 7, heads: [1], shift: -60, arc: 24, tilt: 0 });
+
+// 放映光线：从画面上方（观众身后）斜射向银幕
+const rays = document.getElementById('rays');
+[[-26, 640, 1], [-17, 700, .8], [-8, 760, 1], [2, 820, .7], [11, 880, .9], [20, 940, .6]].forEach(([deg, x, o]) => {
+  const r = document.createElement('div'); r.className = 'ray';
+  Object.assign(r.style, { left: x + 'px', transform: `rotate(${deg}deg)`, opacity: o, width: (26 + Math.abs(deg)) + 'px' });
+  rays.append(r);
+});
+const dust = document.getElementById('dust');
+for (let k = 0; k < 70; k++) {
+  const d = document.createElement('i'), s = 1 + rnd() * 2;
+  Object.assign(d.style, { left: 560 + rnd() * 520 + 'px', top: rnd() * 190 + 'px', width: s + 'px', height: s + 'px', opacity: (.08 + rnd() * .28).toFixed(2) });
+  dust.append(d);
+}
+
+const cur = { film: 0, web: 1, cut: 1 }[v];
+document.getElementById('reel').innerHTML = `<b>0${cur + 1}</b>` +
+  Array.from({ length: 8 }, (_, i) => `<i class="${i === cur ? 'on' : ''}"></i>`).join('') + '<span>08</span>';
+document.getElementById('nav').innerHTML = v === 'cut' ? '<em>换片中</em>'
+  : `<em>${v === 'film' ? '影片 · 编剧 / 导演' : '网站 · 设计 / 开发'}</em><em>← →</em><a>观看正片 →</a>`;
+</script>
+</body>
+</html>
